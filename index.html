@@ -220,7 +220,7 @@ function checkinForm(e){
     h("label",{},"Did you make it?"),chipPick([[true,"Yes, I went"],[false,"No, I couldn’t"]],v=>went===v,v=>{went=v},draw),
     went?[h("label",{},"Would you do this again with this group?"),chipPick([["yes","Yes"],["maybe","Maybe"],["no","Not really"]],v=>again===v,v=>{again=v},draw)]:null,
     (went&&others.length)?[h("label",{},"Who did you click with? (optional)"),chipPick(others.map(r=>[r.uid,r.name]),v=>clicked.includes(v),v=>{clicked=clicked.includes(v)?clicked.filter(x=>x!==v):[...clicked,v]},draw)]:null,
-    went?[h("label",{},"Did everyone make you feel comfortable?"),chipPick([["yes","Yes"],["no","Not really"]],v=>safe===v,v=>{safe=v},draw),safe==="no"?h("div",{class:"warn"},"We’re sorry. You can report or block anyone from the people list in your plan, and our team will look at it."):null]:null);
+    went?[h("label",{},"Did everyone make you feel comfortable?"),chipPick([["yes","Yes"],["no","Not really"]],v=>safe===v,v=>{safe=v},draw),safe==="no"?h("div",{class:"warn"},"We’re sorry. You can report or block anyone from the people list in your plan, and our team will look at it."):null]:null].flat().filter(Boolean));
   draw();
   const save=h("button",{class:"btn blue",onclick:async()=>{
     if(went===null){err.textContent="Tell us if you made it.";return}
@@ -362,7 +362,7 @@ function reportForm(t){
   S.editing=true;let reason=null;
   const R=["Harassment or bullying","Made me feel unsafe","Fake profile or spam","Inappropriate photo or bio","Pressure for dating or money","Something else"];
   const det=h("textarea",{id:"rd",maxlength:500,rows:4,placeholder:"What happened? (optional)"}),err=h("div",{class:"sub",role:"alert"}),body=h("div",{}),cb=h("input",{type:"checkbox",id:"alb",checked:true});
-  const draw=()=>body.replaceChildren(chipPick(R.map(x=>[x,x]),v=>reason===v,v=>{reason=v},draw));draw();
+  const draw=()=>body.replaceChildren(...[chipPick(R.map(x=>[x,x]),v=>reason===v,v=>{reason=v},draw));draw();
   $("app").replaceChildren(h("h1",{style:"font-size:30px"},"Report "+(t.name||"this plan")),h("p",{class:"sub"},"Your report goes to the Ensemble team, not to them. If you’re in immediate danger, call 911."),h("label",{},"What’s going on?"),body,h("label",{for:"rd"},"Details"),det,t.uid?h("label",{class:"cb"},cb,"Also block this person"):null,err,
     h("div",{class:"actions"},h("button",{class:"btn blue",onclick:async()=>{if(!reason){err.textContent="Pick a reason.";return}
       const ok=await addDoc("reports",{by:S.me.id,byName:S.me.name,targetUid:t.uid||null,targetName:t.name||null,hostId:t.hostId||null,eventId:t.eventId||null,eventTitle:t.eventTitle||null,msg:t.msg||null,reason,details:det.value.trim(),status:"open",ts:Date.now()});
@@ -394,7 +394,7 @@ function showAuth(){
     pw.setAttribute("autocomplete",mode==="up"?"new-password":"current-password");
     go.textContent=mode==="up"?"Create account":"Log in";
     sw.textContent=mode==="up"?"Have an account? Log in":"New here? Create an account";
-    box.replaceChildren(mode==="up"?[h("label",{class:"cb"},a18,"I’m 18 or older."),h("label",{class:"cb"},tos,h("span",{},"I agree to the ",h("button",{type:"button",class:"link",onclick:guidelines},"community guidelines"),"."))]:h("button",{type:"button",class:"link",onclick:reset},"Forgot password?"));
+    box.replaceChildren(...(mode==="up"?[h("label",{class:"cb"},a18,"I’m 18 or older."),h("label",{class:"cb"},tos,h("span",{},"I agree to the ",h("button",{type:"button",class:"link",onclick:guidelines},"community guidelines"),"."))]:[h("button",{type:"button",class:"link",onclick:reset},"Forgot password?")]));
   };
   sw.onclick=()=>{mode=mode==="up"?"in":"up";err.textContent="";draw()};
   go.onclick=async()=>{
